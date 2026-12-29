@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alpha.ethio" android:versionCode="7" android:versionName="1.6">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alpha.ethio" android:versionCode="7" android:versionName="2.1">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.VIBRATE" />
   <application android:label="Ethio Exam Prep" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
