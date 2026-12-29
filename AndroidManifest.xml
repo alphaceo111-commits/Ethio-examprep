@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.alpha.ethio" android:versionCode="6" android:versionName="1.5">
+<uses-permission android:name="android.permission.VIBRATE"/>
+<application android:label="Ethio Exam Prep" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false">
+<activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
