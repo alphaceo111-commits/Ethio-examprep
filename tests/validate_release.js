@@ -5,7 +5,7 @@ assert.equal(Object.values(ctx.window.ETHIO_TEXTBOOKS).flat().length,34);
 assert.equal(ctx.window.ETHIO_SHORT_NOTES.length,200);
 assert.equal(ctx.window.ETHIO_VIDEOS.verified.length,8);
 assert.equal(ctx.window.ETHIO_PAPER_YEARS.reduce((n,y)=>n+y.papers,0),102);
-assert.equal(Object.values(ctx.window.BANK||{}).flat().length,14);
+assert.equal(vm.runInContext('Object.values(BANK).flat().length',ctx),14);
 const app=fs.readFileSync('assets/app.js','utf8'),backend=fs.readFileSync('assets/backend.js','utf8');
 assert(app.includes("field('nationalId'")&&app.includes("p==='terms'")&&app.includes("p==='privacy'"));
 assert(backend.includes('national_id:nationalId')&&backend.includes('terms_version'));
