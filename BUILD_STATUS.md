@@ -1,29 +1,33 @@
-# ETHIO EXAM PREP 2.1 — Source and release status
+# ETHIO EXAM PREP — Cloud learning integration status
 
-## Included in this repository
-- Supabase Auth client configured for the existing `ethio-exam-prep` project using its public publishable key (no service-role key).
-- Supabase profile, bookmark, exam-attempt and question-progress synchronization.
-- National ID field in registration, format validation, required Terms/Privacy acceptance, and profile metadata persistence.
-- Database migration for `national_id`, `terms_accepted_at`, `terms_version`, and the signup profile trigger. Existing profile row-level security remains enabled; authenticated users can read/update their own row and platform admins retain their existing policy.
-- 34 Grade 9–12 textbook catalogue entries (G9 10, G10 11, G11 5, G12 8), linking to provider-hosted PDFs. PDFs are not bundled for offline use.
-- 2016–2018 E.C. Grade 12 entrance paper source catalogue: 102 linked papers, 7,738 answered questions across the listed provider collections. External source links; not imported into the app's Supabase question bank.
-- 200 offline short revision notes across 13 subjects and Grades 9–12.
-- 8 exact verified video embeds and live GlobeDock Academy topic-search links.
-- In-app Terms of Use and Privacy Policy, also maintained as Markdown files.
-- Existing app layout, visual styling, and five-button navigation preserved.
+## Implemented in source
+- Supabase email/password Auth, profile creation/loading, National ID registration metadata and Terms/Privacy acceptance.
+- Cloud synchronization for profile, bookmarks, exam-attempt history and answered-question progress.
+- Session restoration on app startup and valid-answer-only progress sync (unanswered items are not sent as invalid negative answer indexes).
+- 34 Grade 9–12 textbook catalogue entries.
+- 200 offline revision notes across 13 subjects and Grades 9–12.
+- Three Grade 12 entrance-paper source collection entries (2016–2018 E.C.).
+- Cloud-backed textbook, revision-note and exam-source catalogues with offline local fallback.
+- In-app links to Terms of Use and Privacy Policy.
+- Existing five-button navigation and visual theme retained.
 
-## Content accuracy limitations
-- The bundled practice question bank remains 14 sample/testing questions across seven subjects. They are not official past-paper questions.
-- The app's official past-paper screen links to external source collections. The source PDFs are not bundled, and the Supabase `papers`, `questions`, and `subjects` tables currently have zero published rows.
-- Textbook catalogue entries link to external provider pages; the actual PDFs are downloaded from the provider and are not bundled.
-- Only eight video IDs are exact verified embeds. Other units are searched live rather than shown as verified videos.
+## Live Supabase verification
+Project: \`dsuxcwhybfqonpitpbun\` — active and healthy.
 
-## Verification performed for this source update
-- `node --check` on all bundled JavaScript files.
-- `tests/backend_smoke.js`: mocked Supabase registration/profile/bookmark/exam/progress flow.
-- `tests/validate_questions.js`, `validate_textbooks.js`, `validate_papers.js`, `validate_videos.js`, `validate_short_notes.js`, and `validate_registration_policy.js`.
-- Android manifest XML parse.
-- Live Supabase migration applied to project `dsuxcwhybfqonpitpbun`; `profiles` columns verified; existing RLS policies inspected.
+| Published catalogue | Live rows |
+|---|---:|
+| \`textbook_catalog\` | 34 |
+| \`revision_notes\` | 200 |
+| \`exam_sources\` | 3 |
 
-## Release verification still required
-GitHub Actions must compile the APK, sign it with the repository's permanent release key, verify the signature, upload the APK artifact and publish the GitHub Release. A workflow success is required before claiming release completion. Real-device registration/email-confirmation, password recovery and download flows still require device testing.
+The three catalogue tables have RLS enabled, published-row read policies for \`anon\` and \`authenticated\`, and platform-admin-only write policies. SQL privilege checks confirmed anonymous SELECT grants.
+
+## Exam-content limitations — do not overstate
+- The three exam-source entries point to third-party collections. Provider-listed totals: 102 papers and 7,738 answered questions across the collections.
+- The PDFs and answer keys are not copied into Supabase Storage or bundled in the APK.
+- Supabase \`questions\`, \`question_keys\`, and individual \`papers\` currently have zero published rows.
+- The local practice bank remains 14 sample/testing questions across seven subjects. It is not an official question bank.
+- Real-device tests for signup/email confirmation, password recovery completion and provider PDF downloads are still required.
+
+## Automated checks
+The Android GitHub Actions workflow runs \`node --check\` for every bundled JavaScript file, all tests under \`tests/\`, manifest XML validation, Android compilation, signing and APK signature verification.
