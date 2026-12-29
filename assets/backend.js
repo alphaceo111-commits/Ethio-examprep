@@ -57,7 +57,26 @@ const Backend={
   const rows=await this.request('/rest/v1/papers?'+q.toString());
   return Array.isArray(rows)?rows:[];
  },
+ async listPublishedTextbooks({grade}={}) {
+  const q=new URLSearchParams({select:'id,grade,subject,title,source_name,source_url,file_size_label',is_published:'eq.true',order:'grade.asc,subject.asc'});
+  if(grade)q.set('grade','eq.'+Number(grade));
+  const rows=await this.request('/rest/v1/textbook_catalog?'+q.toString());
+  return Array.isArray(rows)?rows:[];
+ },
+ async listPublishedNotes({grade,subject}={}) {
+  const q=new URLSearchParams({select:'id,grade,subject,title,body',is_published:'eq.true',order:'grade.asc,subject.asc,title.asc'});
+  if(grade)q.set('grade','eq.'+Number(grade));
+  if(subject)q.set('subject','eq.'+subject);
+  const rows=await this.request('/rest/v1/revision_notes?'+q.toString());
+  return Array.isArray(rows)?rows:[];
+ },
+ async listPublishedExamSources({grade}={}) {
+  const q=new URLSearchParams({select:'id,title,grade,exam_year,calendar_system,paper_count,subject_count,question_count,subjects,source_title,source_url',is_published:'eq.true',order:'exam_year.desc,title.asc'});
+  if(grade)q.set('grade','eq.'+Number(grade));
+  const rows=await this.request('/rest/v1/exam_sources?'+q.toString());
+  return Array.isArray(rows)?rows:[];
+ },
  async recordExam(user,exam,score,total){if(!session?.access_token)throw Error('Your session has expired. Please sign in again.');const row={attempt_id:exam._attempt_id||(exam._attempt_id=uuid()),user_id:user.id,mode:exam.mode==='past_paper'?'past_paper':(exam.sub==='Mixed'?'mock_exam':'practice'),subject:exam.sub,question_count:total,correct_count:score,completed_at:exam._completed_at||(exam._completed_at=new Date().toISOString())};await this.request('/rest/v1/student_exam_attempts',{method:'POST',body:row,prefer:'resolution=merge-duplicates,return=minimal'});return row;},
- async recordProgress(user,exam){if(!session?.access_token)throw Error('Your session has expired. Please sign in again.');exam._progress_ids=exam._progress_ids||exam.q.map(()=>uuid());const rows=exam.q.map((item,index)=>({event_id:exam._progress_ids[index],user_id:user.id,question_id:item[0],selected_answer:Number.isInteger(exam.a[index])?exam.a[index]:-1,is_correct:exam.a[index]===item[2]}));if(rows.length)await this.request('/rest/v1/student_progress_events',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});return rows.length;},
+ async recordProgress(user,exam){if(!session?.access_token)throw Error('Your session has expired. Please sign in again.');const answered=exam.q.map((item,index)=>({item,index})).filter(x=>Number.isInteger(exam.a[x.index]));exam._progress_ids=exam._progress_ids||exam.q.map(()=>uuid());const rows=answered.map(({item,index})=>({event_id:exam._progress_ids[index],user_id:user.id,question_id:item[0],selected_answer:exam.a[index],is_correct:exam.a[index]===item[2]}));if(rows.length)await this.request('/rest/v1/student_progress_events',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});return rows.length;},
  async logout(){try{if(session?.access_token&&configured())await this.request('/auth/v1/logout',{method:'POST'});}finally{await this.persistSession(null);}}
 };
