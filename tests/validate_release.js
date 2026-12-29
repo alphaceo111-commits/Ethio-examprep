@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const ctx={window:{}};vm.createContext(ctx);
+for(const f of ['questions.js','textbooks.js','short-notes.js','papers.js','videos.js'])vm.runInContext(fs.readFileSync('assets/'+f,'utf8'),ctx);
+assert.equal(Object.values(ctx.window.ETHIO_TEXTBOOKS).flat().length,34);
+assert.equal(ctx.window.ETHIO_SHORT_NOTES.length,200);
+assert.equal(ctx.window.ETHIO_VIDEOS.verified.length,8);
+assert.equal(ctx.window.ETHIO_PAPER_YEARS.reduce((n,y)=>n+y.papers,0),102);
+assert.equal(Object.values(ctx.window.BANK||{}).flat().length,14);
+const app=fs.readFileSync('assets/app.js','utf8'),backend=fs.readFileSync('assets/backend.js','utf8');
+assert(app.includes("field('nationalId'")&&app.includes("p==='terms'")&&app.includes("p==='privacy'"));
+assert(backend.includes('national_id:nationalId')&&backend.includes('terms_version'));
+console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');

@@ -1,15 +1,20 @@
-# Build notes
-This is a native Android WebView shell loading the HTML/CSS/JavaScript application from Android assets.
+# Building ETHIO EXAM PREP 2.1
 
-## Requirements
-- Android SDK platform 23
-- JDK
-- aapt, zipalign, apksigner, and dalvik-exchange
+The Android project is a Java WebView shell around the local assets in assets/. It targets Android API 23+.
 
-## Build
-Run `sh build.sh` in an Ubuntu environment with the Android SDK paths configured.
+## CI release
+Push to main or manually run the Android APK Build and Release workflow. CI runs the JavaScript/content validation suite, compiles the Java shell using Android SDK platform 23 and build-tools 35.0.0, signs with the permanent release keystore, verifies the signature, uploads the APK artifact and publishes a GitHub Release.
 
-## Important source limitations
-- The provided backend currently stores accounts and results in localStorage on the device. It is not a Supabase integration.
-- The bundled question bank is explicitly sample/testing content, not a verified official entrance-exam archive.
-- The original ZIP also contained image assets and an already-built APK; those binary files are not included in this initial source-only commit.
+Required Actions secrets:
+- ANDROID_SIGNING_KEYSTORE_BASE64
+- ANDROID_SIGNING_KEYSTORE_PASSWORD
+- ANDROID_SIGNING_KEY_ALIAS
+- ANDROID_SIGNING_KEY_PASSWORD
+
+Do not commit keystores or signing passwords. Do not generate a new release key for each build.
+
+## Local build
+Set ANDROID_HOME and the four signing environment variables, then run ./build.sh.
+
+## Supabase
+The client uses the existing project URL and publishable key in assets/config.js. Never put a service-role key in the Android client. The National ID/policy migration is in supabase/migrations and has been applied to the configured project.

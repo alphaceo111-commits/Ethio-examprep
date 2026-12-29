@@ -1,9 +1,63 @@
-// Accounts and results are stored on this phone. Replace these functions with Supabase calls.
-const store={get:(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},set:(k,v)=>localStorage[k]=JSON.stringify(v)};
-const hash=async s=>crypto.subtle?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].join('.'):String([...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261));
+/* ETHIO EXAM PREP: Supabase Auth + the project's existing RLS-protected schema. */
+const store={get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}};
+const cfg=()=>window.ETHIO_CONFIG||{};
+const configured=()=>/^https:\/\/[\w.-]+\.supabase\.co\/?$/.test(cfg().SUPABASE_URL||'')&&!!cfg().SUPABASE_ANON_KEY;
+let activeUser=null,session=store.get('sb_session');
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const Backend={
- user:()=>store.get('users',{})[store.get('session')],
- async register({name,username,email,pw,grade}){const u=store.get('users',{});if(u[email])throw Error('That email already has an account.');if(Object.values(u).some(x=>x.username===username))throw Error('That username is taken.');u[email]={name,username,email,grade,pw:await hash(email+pw),history:[],marks:[],joined:new Date().toLocaleDateString()};store.set('users',u);store.set('session',email)},
- async login(id,pw){const x=Object.values(store.get('users',{})).find(x=>x.email===id||x.username===id);if(!x||x.pw!==await hash(x.email+pw))throw Error('Wrong login or password.');store.set('session',x.email)},
- save(x){const u=store.get('users',{});u[x.email]=x;store.set('users',u)},
- logout(){store.set('session',null)}};
+ isConfigured:configured,
+ user:()=>activeUser||store.get('profile_cache'),
+ async request(path,{method='GET',body,token,prefer}={}){
+  if(!configured())throw Error('The Supabase connection is not configured.');
+  const headers={'apikey':cfg().SUPABASE_ANON_KEY,'Content-Type':'application/json'};
+  if(token||session?.access_token)headers.Authorization='Bearer '+(token||session.access_token);
+  if(prefer)headers.Prefer=prefer;
+  if(window.EthioNative?.request){return await new Promise((resolve,reject)=>{const id='r'+Date.now()+Math.random().toString(36).slice(2);window.__ethioPending=window.__ethioPending||{};window.__ethioPending[id]=(code,raw)=>{delete window.__ethioPending[id];let parsed=null;try{parsed=raw?JSON.parse(raw):null}catch{parsed=raw}if(code>=200&&code<300)resolve(parsed);else reject(Error(parsed?.msg||parsed?.message||parsed?.error_description||parsed?.error||`Supabase request failed (${code||'network'})`));};window.EthioNative.request(cfg().SUPABASE_URL.replace(/\/$/,'')+path,method,body===undefined?'':JSON.stringify(body),token||session?.access_token||'',prefer||'',cfg().SUPABASE_ANON_KEY,id);});}
+  let res;try{res=await fetch(cfg().SUPABASE_URL.replace(/\/$/,'')+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});}catch(e){throw Error('Cannot reach Supabase. Check your internet connection.');}
+  const raw=await res.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!res.ok)throw Error(data?.msg||data?.message||data?.error_description||data?.error||`Supabase request failed (${res.status})`);return data;
+ },
+ async loadProfile(authUser){
+  const id=authUser.id;
+  let rows=await this.request('/rest/v1/profiles?select=id,display_name,username,grade,stream,national_id,terms_accepted_at,terms_version,preferred_language,created_at&id=eq.'+encodeURIComponent(id));
+  let p=rows?.[0];
+  if(!p){p={id,display_name:authUser.user_metadata?.display_name||authUser.user_metadata?.name||'',username:(authUser.user_metadata?.username||('student_'+String(id).replace(/-/g,'').slice(0,8))).toLowerCase(),grade:Number(authUser.user_metadata?.grade)||12,stream:authUser.user_metadata?.stream==='social'?'social':'natural',national_id:authUser.user_metadata?.national_id||null,terms_accepted_at:authUser.user_metadata?.terms_accepted_at||null,terms_version:authUser.user_metadata?.terms_version||null,preferred_language:'en'};await this.request('/rest/v1/profiles',{method:'POST',body:p,prefer:'return=minimal'});}
+  else {
+   const patch={};
+   const displayName=authUser.user_metadata?.display_name||authUser.user_metadata?.name||'';
+   if(!p.display_name&&displayName)patch.display_name=displayName;
+   if(!p.username&&authUser.user_metadata?.username)patch.username=String(authUser.user_metadata.username).toLowerCase();
+   if(Number(authUser.user_metadata?.grade)>=9&&Number(authUser.user_metadata?.grade)<=12)patch.grade=Number(authUser.user_metadata.grade);
+   if(['natural','social'].includes(authUser.user_metadata?.stream))patch.stream=authUser.user_metadata.stream;
+   if(Object.keys(patch).length){await this.request('/rest/v1/profiles?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:patch,prefer:'return=minimal'});p={...p,...patch};}
+  }
+  const [attempts,bookmarks]=await Promise.all([
+   this.request('/rest/v1/student_exam_attempts?select=attempt_id,mode,subject,question_count,correct_count,completed_at&user_id=eq.'+encodeURIComponent(id)+'&order=completed_at.desc'),
+   this.request('/rest/v1/student_bookmarks?select=question_id&user_id=eq.'+encodeURIComponent(id)+'&is_bookmarked=eq.true')
+  ]);
+  const history=(attempts||[]).map(a=>({id:a.attempt_id,sub:a.subject,score:Number(a.correct_count)||0,total:Number(a.question_count)||0,secs:0,date:a.completed_at?new Date(a.completed_at).toLocaleDateString():''}));
+  activeUser={id,email:authUser.email,name:p.display_name||authUser.user_metadata?.name||'',username:p.username||'',grade:p.grade||12,stream:p.stream||'natural',nationalId:p.national_id||'',history,marks:(bookmarks||[]).map(x=>x.question_id),joined:p.created_at||''};
+  store.set('profile_cache',activeUser);store.set('saved_marks',activeUser.marks);return activeUser;
+ },
+ async persistSession(s){session=s||null;store.set('sb_session',session);if(!session){activeUser=null;store.set('profile_cache',null);store.set('saved_marks',[]);}},
+ async restore(){if(!configured()||!session?.access_token){activeUser=null;store.set('profile_cache',null);return null;}try{if(session.expires_at&&Date.now()/1000>session.expires_at-60){if(!session.refresh_token)throw Error('Session expired');const n=await this.request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}});session={...n,expires_at:Math.floor(Date.now()/1000)+(n.expires_in||3600)};store.set('sb_session',session);}const u=await this.request('/auth/v1/user',{token:session.access_token});return await this.loadProfile(u);}catch(e){if(/invalid|expired|session/i.test(e.message)){await this.persistSession(null);return null;}throw e;}},
+ async register({name,username,nationalId,email,pw,grade,stream,termsAccepted}){if(!nationalId||!termsAccepted)throw Error('National ID and acceptance of the Terms and Privacy Policy are required.');const d=await this.request('/auth/v1/signup',{method:'POST',body:{email,password:pw,data:{name,display_name:name,username,national_id:nationalId,grade,stream,terms_accepted_at:new Date().toISOString(),terms_version:'2026-12-29'}}});if(!d?.access_token)throw Error('Registration submitted. Check your email to confirm your account, then sign in.');session={...d,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600)};store.set('sb_session',session);await this.loadProfile(d.user);return activeUser;},
+ async login(email,pw){if(!email.includes('@'))throw Error('Sign in using your registered email address.');const d=await this.request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}});session={...d,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600)};store.set('sb_session',session);await this.loadProfile(d.user);return activeUser;},
+ async resetPassword(email){if(!/^\S+@\S+\.\S+$/.test(email))throw Error('Enter a valid email address.');await this.request('/auth/v1/recover',{method:'POST',body:{email}});},
+ async save(x){if(!session?.access_token||!x?.id)throw Error('Your session has expired. Please sign in again.');await this.request('/rest/v1/profiles?id=eq.'+encodeURIComponent(x.id),{method:'PATCH',body:{display_name:x.name,username:x.username,grade:x.grade,stream:x.stream||'natural'},prefer:'return=minimal'});
+  const old=store.get('saved_marks',[]),next=x.marks||[];const removed=old.filter(q=>!next.includes(q)),added=next.filter(q=>!old.includes(q));
+  for(const q of removed)await this.request('/rest/v1/student_bookmarks?user_id=eq.'+encodeURIComponent(x.id)+'&question_id=eq.'+encodeURIComponent(q),{method:'DELETE'});
+  if(added.length)await this.request('/rest/v1/student_bookmarks',{method:'POST',body:added.map(question_id=>({user_id:x.id,question_id,is_bookmarked:true})),prefer:'resolution=merge-duplicates,return=minimal'});
+  activeUser={...x};store.set('profile_cache',activeUser);store.set('saved_marks',next);return activeUser;
+ },
+ async listPublishedPapers({grade,stream}={}){
+  const q=new URLSearchParams({select:'id,title,exam_year,calendar_system,exam_type,grade,stream,subject_id,session_label,source_title,source_url,storage_path,original_filename,duration_minutes,total_marks',verification_status:'eq.published',order:'exam_year.desc,title.asc'});
+  if(grade)q.set('grade','eq.'+Number(grade));
+  if(stream)q.set('or','(stream.eq.'+stream+',stream.eq.both,stream.is.null)');
+  const rows=await this.request('/rest/v1/papers?'+q.toString());
+  return Array.isArray(rows)?rows:[];
+ },
+ async recordExam(user,exam,score,total){if(!session?.access_token)throw Error('Your session has expired. Please sign in again.');const row={attempt_id:exam._attempt_id||(exam._attempt_id=uuid()),user_id:user.id,mode:exam.mode==='past_paper'?'past_paper':(exam.sub==='Mixed'?'mock_exam':'practice'),subject:exam.sub,question_count:total,correct_count:score,completed_at:exam._completed_at||(exam._completed_at=new Date().toISOString())};await this.request('/rest/v1/student_exam_attempts',{method:'POST',body:row,prefer:'resolution=merge-duplicates,return=minimal'});return row;},
+ async recordProgress(user,exam){if(!session?.access_token)throw Error('Your session has expired. Please sign in again.');exam._progress_ids=exam._progress_ids||exam.q.map(()=>uuid());const rows=exam.q.map((item,index)=>({event_id:exam._progress_ids[index],user_id:user.id,question_id:item[0],selected_answer:Number.isInteger(exam.a[index])?exam.a[index]:-1,is_correct:exam.a[index]===item[2]}));if(rows.length)await this.request('/rest/v1/student_progress_events',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});return rows.length;},
+ async logout(){try{if(session?.access_token&&configured())await this.request('/auth/v1/logout',{method:'POST'});}finally{await this.persistSession(null);}}
+};
