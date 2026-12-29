@@ -1,10 +1,10 @@
-name: Android APK Build
+name: Android APK Build and Release
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,3 +53,13 @@ jobs:
           path: out/EthioExamPrep.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"
+          test -n "$VERSION"
+          TAG="v${VERSION}-build.${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" out/EthioExamPrep.apk --repo "$GITHUB_REPOSITORY" --title "ETHIO EXAM PREP ${VERSION} (Build ${GITHUB_RUN_NUMBER})" --notes "Signed Android APK release. Package: com.alpha.ethio. Minimum Android: 6.0 (API 23)."
