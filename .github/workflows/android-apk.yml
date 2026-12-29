@@ -33,8 +33,12 @@ jobs:
           cp out/dex/classes.dex out/classes.dex
           (cd out && "$BT/aapt" add raw.apk classes.dex >/dev/null)
           "$BT/zipalign" -f 4 out/raw.apk out/aligned.apk
-          keytool -genkeypair -keystore out/build.jks -storepass android -keypass android -alias ethio -keyalg RSA -validity 10000 -dname "CN=Ethio Exam Prep"
-          "$BT/apksigner" sign --ks out/build.jks --ks-pass pass:android --out out/EthioExamPrep.apk out/aligned.apk
+          : "${ANDROID_SIGNING_KEYSTORE_BASE64:?Missing ANDROID_SIGNING_KEYSTORE_BASE64 repository secret}"
+          : "${ANDROID_SIGNING_KEYSTORE_PASSWORD:?Missing ANDROID_SIGNING_KEYSTORE_PASSWORD repository secret}"
+          : "${ANDROID_SIGNING_KEY_ALIAS:?Missing ANDROID_SIGNING_KEY_ALIAS repository secret}"
+          : "${ANDROID_SIGNING_KEY_PASSWORD:?Missing ANDROID_SIGNING_KEY_PASSWORD repository secret}"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > out/release.jks
+          "$BT/apksigner" sign --ks out/release.jks --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" --ks-pass env:ANDROID_SIGNING_KEYSTORE_PASSWORD --key-pass env:ANDROID_SIGNING_KEY_PASSWORD --out out/EthioExamPrep.apk out/aligned.apk
           "$BT/apksigner" verify --verbose out/EthioExamPrep.apk
           "$BT/aapt" dump badging out/EthioExamPrep.apk
           unzip -l out/EthioExamPrep.apk | grep -E ' classes.dex$'
