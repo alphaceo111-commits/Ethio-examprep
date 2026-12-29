@@ -68,7 +68,11 @@ function render(){clearInterval(timer);const [p,arg]=location.hash.slice(1).spli
  const act={learn:'learn',lesson:'learn','short-notes':'learn',textbooks:'learn',videos:'learn',exams:'exams',mock:'exams',papers:'exams',result:'exams',mission:'mission',progress:'mission',profile:'profile',marks:'profile'}[p]||'home';
  app.innerHTML=h+nav(act);
  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.textContent;render()});
- $('#find')?.addEventListener('input',e=>$('a.row').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none'));\n $('#noteGrade')?.addEventListener('change',e=>go('short-notes/'+e.target.value+'/'+encodeURIComponent($('#noteSubject').value||'all')));\n $('#noteSubject')?.addEventListener('change',e=>go('short-notes/'+$('#noteGrade').value+'/'+encodeURIComponent(e.target.value)));\n $('#noteSearch')?.addEventListener('input',e=>$('#noteList article').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none'));\n $('#videoSubject')?.addEventListener('change',e=>go('videos/'+(arg||u.grade)+'/'+encodeURIComponent(e.target.value)));
+ $('#find')?.addEventListener('input',e=>document.querySelectorAll('a.row').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none'));
+ $('#noteGrade')?.addEventListener('change',e=>go('short-notes/'+e.target.value+'/'+encodeURIComponent($('#noteSubject').value||'all')));
+ $('#noteSubject')?.addEventListener('change',e=>go('short-notes/'+$('#noteGrade').value+'/'+encodeURIComponent(e.target.value)));
+ $('#noteSearch')?.addEventListener('input',e=>document.querySelectorAll('#noteList article').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none'));
+ $('#videoSubject')?.addEventListener('change',e=>go('videos/'+(arg||u.grade)+'/'+encodeURIComponent(e.target.value)));
  $('#go')?.addEventListener('click',e=>start(e.target.dataset.s));
  $('#out')?.addEventListener('click',()=>{Backend.logout();go('login')});
  $('#rv')?.addEventListener('click',()=>$('#rev').innerHTML=result.q.map(([q,o,c],i)=>`<div class="row"><span>${esc(q)}<small>Yours: ${esc(o[result.a[i]]??'Skipped')}<br>Correct: ${esc(o[c])}</small></span></div>`).join(''))}
