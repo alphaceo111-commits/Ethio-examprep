@@ -18,7 +18,7 @@ function auth(reg){
  $('#ok').onclick=async()=>{const b=$('#ok');b.disabled=true;b.classList.add('loading');const v=id=>$('#'+id).value.trim(),pw=$('#pw').value;try{
   if(!reg){await Backend.login(v('email').toLowerCase(),pw);store.set('remember',$('#rem').checked);return go('home')}
   const d={name:v('name'),username:v('username').toLowerCase(),email:v('email').toLowerCase(),pw,grade:+v('grade')};
-  if(!d.name||!/^[\w]{3,20}$/.test(d.username))throw Error('Enter a name and a username of 3–20 letters or numbers.');
+  if(!d.name||!/^\w{3,20}$/.test(d.username))throw Error('Enter a name and a username of 3–20 letters or numbers.');
   if(!/^\S+@\S+\.\S+$/.test(d.email))throw Error('Enter a valid email.');if(pw.length<8)throw Error('Password needs 8 or more characters.');if(pw!==$('#pw2').value)throw Error('Passwords do not match.');if(!d.grade)throw Error('Select your grade.');
   await Backend.register(d);store.set('remember',true);go('home')}catch(x){$('#msg').textContent=x.message}finally{b.disabled=false;b.classList.remove('loading')}}}
 function stats(u){const h=u.history,c=h.reduce((n,x)=>n+x.score,0),t=h.reduce((n,x)=>n+x.total,0),days=new Set(h.map(x=>x.date));let streak=0;for(let d=new Date();days.has(d.toLocaleDateString());d.setDate(d.getDate()-1))streak++;
