@@ -13,6 +13,7 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
@@ -25,6 +26,19 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     w = new WebView(this);
     w.getSettings().setJavaScriptEnabled(true);
+    w.addJavascriptInterface(new Object() {
+      @JavascriptInterface public int getVersionCode() {
+        try {
+          android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+          if (Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
+          return info.versionCode;
+        } catch (Exception e) { return 0; }
+      }
+      @JavascriptInterface public String getVersionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+        catch (Exception e) { return ""; }
+      }
+    }, "EthioApp");
     w.getSettings().setDomStorageEnabled(true);
     w.getSettings().setAllowFileAccess(true);
     w.getSettings().setSupportMultipleWindows(false);

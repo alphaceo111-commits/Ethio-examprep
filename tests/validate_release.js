@@ -10,3 +10,13 @@ const app=fs.readFileSync('assets/app.js','utf8'),backend=fs.readFileSync('asset
 assert(app.includes("field('nationalId'")&&app.includes("p==='terms'")&&app.includes("p==='privacy'"));
 assert(backend.includes('national_id:nationalId')&&backend.includes('terms_version'));
 console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');
+
+const manifest=fs.readFileSync('AndroidManifest.xml','utf8');
+assert(manifest.includes('android:versionCode="9"')&&manifest.includes('android:versionName="2.3"'));
+const update=JSON.parse(fs.readFileSync('latest-version.json','utf8'));
+assert.equal(update.versionCode,9);
+assert.equal(update.versionName,'2.3');
+assert(app.includes('checkForAppUpdate')&&app.includes('A new ETHIO EXAM PREP update is available'));
+const native=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
+assert(native.includes('addJavascriptInterface')&&native.includes('getVersionCode()'));
+console.log('PASS: release version metadata and in-app update checker are wired.');

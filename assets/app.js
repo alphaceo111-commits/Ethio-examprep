@@ -2,6 +2,22 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),app=$('#
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),ICON={Mathematics:I('calculator'),Physics:I('atom'),Chemistry:I('flask-conical'),Biology:I('leaf'),English:I('languages'),History:I('landmark'),Geography:I('globe'),Mixed:I('shuffle')};
 const LESSON={Mathematics:{t:'Chapter 1: Algebraic Expressions',Lesson:'An algebraic expression combines variables, numbers and operations, for example 3x + 5.\n\nLike terms have the same variable part and can be added: 2x + 4x = 6x.',Exercises:'1. Simplify 5a + 2a − 3a.\n2. Simplify 4x + 7 − x.\n\nAnswers: 4a, 3x + 7',Summary:'Identify like terms, then combine their coefficients.'}};
 const logo='<img class="logo" src="logo.svg" alt="">',brand=`<h1>ETHIO<span>EXAM PREP</span></h1>`;
+let latestRelease=null;
+const UPDATE_MANIFEST_URL='https://raw.githubusercontent.com/alphaceo111-commits/Ethio-examprep/main/latest-version.json';
+function installedVersionCode(){try{return Number(window.EthioApp?.getVersionCode?.())||9;}catch{return 9;}}
+function updateBanner(){
+ if(!latestRelease||Number(latestRelease.versionCode)<=installedVersionCode())return '';
+ const url=latestRelease.downloadUrl||'https://github.com/alphaceo111-commits/Ethio-examprep/releases/latest/download/EthioExamPrep.apk';
+ return `<section class="sheet" role="status" aria-live="polite" style="margin:12px;padding:16px;border:1px solid #4b8cff;background:linear-gradient(135deg,#102d68,#071b42);color:#fff"><b style="display:block;font-size:16px;margin-bottom:6px">A new ETHIO EXAM PREP update is available</b><p style="margin:0 0 12px;color:#dbeafe">Version ${esc(latestRelease.versionName||'new')} is ready. Update to get the latest improvements.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(url)}">Download update ${I('download')}</a></section>`;
+}
+async function checkForAppUpdate(){
+ try{
+  const response=await fetch(UPDATE_MANIFEST_URL,{cache:'no-store'});
+  if(!response.ok)return;
+  const info=await response.json();
+  if(Number(info.versionCode)>installedVersionCode()){latestRelease=info;render();}
+ }catch(e){console.warn('App update check unavailable:',e.message);}
+}
 const head=(t,r='')=>`<div class="top"><a href="javascript:history.back()">${I('chevron-left')}</a>${t}<span>${r}</span></div>`;
 const nav=p=>`<nav class="nav" aria-label="Main">${[['profile','user','Profile'],['mission','target','Mission'],['home','graduation-cap','Study'],['exams','clipboard-check','Exam'],['learn','book-open','Learn']].map(([k,i,l])=>`<a class="${k===p?'on':''} ${k==='home'?'mid':''}" href="#${k}" ${k===p?'aria-current="page"':''}><b>${I(i)}</b>${l}</a>`).join('')}</nav>`;
 const field=(id,icon,ph,t='text')=>`<label class="field">${icon}<input id="${id}" type="${t}" placeholder="${ph}" aria-label="${ph}">${t==='password'?'<button type="button" class="eye" aria-label="Show password">'+I('eye')+'</button>':''}</label>`;
@@ -20,7 +36,7 @@ async function loadCloudContent(){
  if(tasks[2].length)cloudContent.examSources=tasks[2];
 }
 function auth(reg){
- app.innerHTML=`<div class="scene"><div class="page c">${logo}${brand}<h2>${reg?'Create Account':'Welcome Back!'}</h2><p>${reg?'Start your learning journey':'Sign in to continue your journey'}</p>
+ app.innerHTML=updateBanner()+`<div class="scene"><div class="page c">${logo}${brand}<h2>${reg?'Create Account':'Welcome Back!'}</h2><p>${reg?'Start your learning journey':'Sign in to continue your journey'}</p>
  ${reg?field('name',I('user'),'Display Name')+field('username',I('id-card'),'Username')+field('nationalId',I('id-card'),'Ethiopian National ID')+field('email',I('mail'),'Email Address','email'):field('email',I('mail'),'Email Address','email')}${field('pw',I('lock'),'Password','password')}
  ${reg?field('pw2',I('lock'),'Confirm Password','password')+`<label class="field">${I('graduation-cap')}<select id="grade"><option value="">Select Grade</option>${[9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('')}</select></label><label class="field">${I('book-open')}<select id="stream"><option value="">Select Stream</option><option value="natural">Natural Science</option><option value="social">Social Science</option></select></label><label class="policy-consent"><input type="checkbox" id="policyAccept"><span>I agree to the <a href="#terms">Terms of Use</a> and <a href="#privacy">Privacy Policy</a>. I understand my National ID is stored in my student profile.</span></label>`:'<div class="flex"><label><input type="checkbox" id="rem" checked> Remember me</label><a href="#forgot">Forgot Password?</a></div>'}
  <p id="msg" role="status"></p><button class="btn" id="ok">${reg?'Sign Up':'Sign In'} ${I('arrow-right')}</button>
@@ -86,7 +102,7 @@ function render(){clearInterval(timer);const [p,arg]=location.hash.slice(1).spli
  else if(p==='profile')h=head('My Profile')+`<div class="page c"><div style="display:grid;place-items:center">${av}</div><h2>${esc(u.name)}</h2><p>${esc(u.username||'')}</p><div class="glass" style="padding:14px;text-align:left">${I('graduation-cap')} Grade ${u.grade||'–'}<br>${I('mail')} ${esc(u.email)}<br>Joined ${u.joined||'–'}</div>${row('progress',I('chart-column'),'My Progress')}${row('marks',I('bookmark'),'Bookmarks')}<button class="row" id="out"><i>${I('log-out')}</i><span>Logout</span></button></div>`;
  else h=`<div class="page"><div class="flex" style="justify-content:flex-start">${av}<div><b>${esc(u.name)}</b><br>Grade ${u.grade||'–'}</div></div><div class="glass" style="padding:14px;margin-top:12px"><b>Your Progress</b><div class="flex">${ring(s.pct)}<div>${I('flame')} Streak<br><b>${s.streak} days</b></div><div>${I('clock')} Exam time<br><b>${s.mins} min</b></div></div></div><div class="banner">Dream Big<b>Prepare Well!</b><small>Be ready for your examination</small></div><h2>Quick Access</h2><div class="grid">${[['learn',I('book-open'),'Study Materials'],['exams',I('circle-help'),'Practice Questions'],['mock/Mixed',I('list-checks'),'Examinations'],['papers',I('folder-open'),'Past Papers']].map(x=>`<a class="glass" href="#${x[0]}"><b>${x[1]}</b>${x[2]}</a>`).join('')}</div></div>`;
  const act={learn:'learn',lesson:'learn','short-notes':'learn',textbooks:'learn',videos:'learn',exams:'exams',mock:'exams',papers:'exams',result:'exams',mission:'mission',progress:'mission',profile:'profile',marks:'profile'}[p]||'home';
- app.innerHTML=h+nav(act);
+ app.innerHTML=updateBanner()+h+nav(act);
  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.textContent;render()});
  $('#find')?.addEventListener('input',e=>document.querySelectorAll('a.row').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'':'none'));
  $('#noteGrade')?.addEventListener('change',e=>go('short-notes/'+e.target.value+'/'+encodeURIComponent($('#noteSubject').value||'all')));
@@ -98,5 +114,5 @@ function render(){clearInterval(timer);const [p,arg]=location.hash.slice(1).spli
  $('#rv')?.addEventListener('click',()=>$('#rev').innerHTML=result.q.map(([q,o,c],i)=>`<div class="row"><span>${esc(q)}<small>Yours: ${esc(o[result.a[i]]??'Skipped')}<br>Correct: ${esc(o[c])}</small></span></div>`).join(''))}
 if(store.get('remember')===false)Backend.logout();
 app.innerHTML=`<div class="splash">${logo}${brand}<p>Learn • Practice • Excel</p><div class="spin"></div><p>Loading your future…</p><p class="by">Powered by <b>ALPHA</b></p></div>`;
-setTimeout(async()=>{onhashchange=render;try{await Backend.restore();}catch(e){console.warn('Session restore failed:',e.message);}render();loadCloudContent().then(()=>{const route=location.hash.slice(1).split('/')[0];if(['short-notes','textbooks','papers'].includes(route))render();});},2000);
+setTimeout(async()=>{onhashchange=render;try{await Backend.restore();}catch(e){console.warn('Session restore failed:',e.message);}render();loadCloudContent().then(()=>{const route=location.hash.slice(1).split('/')[0];if(['short-notes','textbooks','papers'].includes(route))render();});checkForAppUpdate();},2000);
 addEventListener('pointerdown',e=>{const t=e.target.closest('button,a');if(t&&!t.disabled)navigator.vibrate?.(10)});
