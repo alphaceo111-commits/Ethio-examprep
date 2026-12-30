@@ -16,6 +16,7 @@ assert(backend.includes("'/auth/v1/resend'"),'Supabase signup OTP resend endpoin
 assert(!backend.includes('\\\\n async resendSignupOtp'),'Backend source must not contain an escaped newline between methods.');
 assert(css.includes('url(splash.jpg)'), 'Loading screen must use the dedicated splash background image.');
 assert(app.includes('Open & Download in App'), 'Textbook source must open inside the app for PDF download.');
+assert(app.includes('source_url:pdfUrl||'), 'Known official textbook PDF URLs must be opened directly for in-app downloading.');
 assert(app.includes('Open & Download Papers in App'), 'Past-paper source must open inside the app for PDF download.');
 assert(!app.includes('Open GlobeDock Academy'), 'Video page must not send learners to the external channel.');
 assert(app.includes('v.localFile') && app.includes('v.downloadUrl'), 'Video cards must support bundled offline playback and direct MP4 downloads when source files are supplied.');
