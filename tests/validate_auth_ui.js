@@ -20,5 +20,7 @@ assert(app.includes('Open & Download Papers in App'), 'Past-paper source must op
 assert(!app.includes('Open GlobeDock Academy'), 'Video page must not send learners to the external channel.');
 assert(app.includes('v.localFile') && app.includes('v.downloadUrl'), 'Video cards must support bundled offline playback and direct MP4 downloads when source files are supplied.');
 assert(java.includes('setDownloadListener') && java.includes('DownloadManager'), 'Android app must download PDFs and media from in-app links.');
-assert(java.includes('youtube.com') && java.includes('shouldOverrideUrlLoading'), 'Top-level YouTube navigation must be blocked while embedded player frames remain available.');
+assert(java.includes('setMediaPlaybackRequiresUserGesture(false)'), 'Embedded video playback must not be blocked by WebView gesture settings.');
+assert(java.includes('setAcceptThirdPartyCookies(w, true)'), 'Embedded video player cookies must be accepted by WebView.');
+assert(app.includes('youtube-nocookie.com/embed/') && app.includes('allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'), 'Lessons must use an embedded player with media permissions.');
 console.log('PASS: auth, OTP, splash, in-app media navigation and Android downloads.');
