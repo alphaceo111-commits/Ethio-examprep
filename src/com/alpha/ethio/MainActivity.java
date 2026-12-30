@@ -12,7 +12,6 @@ import android.os.Environment;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
-import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
@@ -31,19 +30,6 @@ public class MainActivity extends Activity {
     w.getSettings().setSupportMultipleWindows(false);
     w.setBackgroundColor(0xff061c66);
     w.setWebViewClient(new WebViewClient() {
-      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-        if (!request.isForMainFrame()) return false;
-        Uri uri = request.getUrl();
-        if ("https".equalsIgnoreCase(uri.getScheme())) {
-          String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-          if (host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be")) {
-            Toast.makeText(MainActivity.this, "Video lessons stay inside ETHIO EXAM PREP.", Toast.LENGTH_SHORT).show();
-            return true;
-          }
-          return false;
-        }
-        return true;
-      }
       @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
         Uri uri = Uri.parse(url);
         if ("https".equalsIgnoreCase(uri.getScheme())) {
