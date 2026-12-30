@@ -86,8 +86,8 @@ public class MainActivity extends Activity {
       request.setMimeType(mimeType);
       request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
       request.setAllowedOverMetered(true);
-      request.setAllowedOverRoaming(false);
-      request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "ETHIO EXAM PREP/" + name);
+      if (Build.VERSION.SDK_INT >= 24) request.setAllowedOverRoaming(false);
+      request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "EthioExamPrep_" + name);
       String cookie = CookieManager.getInstance().getCookie(url);
       if (cookie != null) request.addRequestHeader("Cookie", cookie);
       if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
