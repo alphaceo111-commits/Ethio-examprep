@@ -30,7 +30,6 @@ public class MainActivity extends Activity {
       @JavascriptInterface public int getVersionCode() {
         try {
           android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-          if (Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
           return info.versionCode;
         } catch (Exception e) { return 0; }
       }
