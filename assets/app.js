@@ -25,13 +25,14 @@ function auth(reg){
  ${reg?field('pw2',I('lock'),'Confirm Password','password')+`<label class="field">${I('graduation-cap')}<select id="grade"><option value="">Select Grade</option>${[9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('')}</select></label><label class="field">${I('book-open')}<select id="stream"><option value="">Select Stream</option><option value="natural">Natural Science</option><option value="social">Social Science</option></select></label><label class="policy-consent"><input type="checkbox" id="policyAccept"><span>I agree to the <a href="#terms">Terms of Use</a> and <a href="#privacy">Privacy Policy</a>. I understand my National ID is stored in my student profile.</span></label>`:'<div class="flex"><label><input type="checkbox" id="rem" checked> Remember me</label><a href="#forgot">Forgot Password?</a></div>'}
  <p id="msg" role="status"></p><button class="btn" id="ok">${reg?'Sign Up':'Sign In'} ${I('arrow-right')}</button>
  ${reg?'<p>Already have an account? <a href="#login">Sign In</a></p>':'<p>Don’t have an account? <a href="#register">Sign Up</a></p>'}</div></div>`;
+ $('.eye').forEach(btn=>btn.addEventListener('click',()=>{const input=btn.parentElement.querySelector('input');const visible=input.type==='password';input.type=visible?'text':'password';btn.innerHTML=I(visible?'eye-off':'eye');btn.setAttribute('aria-label',visible?'Hide password':'Show password');btn.setAttribute('aria-pressed',String(visible));}));
  $('#ok').onclick=async()=>{const b=$('#ok');b.disabled=true;const v=id=>$('#'+id).value.trim(),pw=$('#pw').value;try{
   if(!reg){await Backend.login(v('email').toLowerCase(),pw);store.set('remember',$('#rem').checked);return go('home')}
-  const d={name:v('name'),username:v('username').toLowerCase(),nationalId:v('nationalId').replace(/[\\s-]/g,'').toUpperCase(),email:v('email').toLowerCase(),pw,grade:+v('grade'),stream:v('stream'),termsAccepted:$('#policyAccept').checked};
+  const d={name:v('name'),username:v('username').toLowerCase(),nationalId:v('nationalId').replace(/[\s-]/g,'').toUpperCase(),email:v('email').toLowerCase(),pw,grade:+v('grade'),stream:v('stream'),termsAccepted:$('#policyAccept').checked};
   if(!d.name||!/^[a-z0-9_]{3,20}$/i.test(d.username))throw Error('Enter a name and a username of 3–20 letters or numbers.');
   if(!/^[A-Z0-9]{6,32}$/.test(d.nationalId))throw Error('Enter a valid Ethiopian National ID (6–32 letters or numbers).');
   if(!d.termsAccepted)throw Error('Accept the Terms of Use and Privacy Policy to continue.');
-  if(!/^\\S+@\\S+\\.\\S+$/.test(d.email))throw Error('Enter a valid email.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))throw Error('Enter a valid email address (example: name@gmail.com).');
   if(pw.length<8)throw Error('Password needs 8 or more characters.');
   if(pw!==$('#pw2').value)throw Error('Passwords do not match.');
   if(!d.grade||!d.stream)throw Error('Select your grade and stream.');
