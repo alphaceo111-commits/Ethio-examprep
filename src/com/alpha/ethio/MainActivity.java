@@ -28,18 +28,15 @@ public class MainActivity extends Activity {
     w.getSettings().setDomStorageEnabled(true);
     w.getSettings().setAllowFileAccess(true);
     w.getSettings().setSupportMultipleWindows(false);
+    w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+    CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
     w.setBackgroundColor(0xff061c66);
     w.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
         Uri uri = Uri.parse(url);
-        if ("https".equalsIgnoreCase(uri.getScheme())) {
-          String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-          if (host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be")) {
-            Toast.makeText(MainActivity.this, "Video lessons stay inside ETHIO EXAM PREP.", Toast.LENGTH_SHORT).show();
-            return true;
-          }
-          return false;
-        }
+        // Keep HTTPS navigation—including embedded YouTube player requests—inside this WebView.
+        // The app never launches an external browser for lesson playback.
+        if ("https".equalsIgnoreCase(uri.getScheme())) return false;
         return true;
       }
     });
