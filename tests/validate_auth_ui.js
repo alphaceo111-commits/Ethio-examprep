@@ -6,3 +6,21 @@ assert(app.includes("document.querySelectorAll('.eye').forEach"),'Password visib
 assert(app.includes("input.type=visible?'text':'password'"),'Password visibility control must toggle the input type.');
 assert(app.includes("I(visible?'eye-off':'eye')"),'Password visibility icon must reflect the current state.');
 console.log('PASS: email validation, National ID normalization, and show/hide password controls.');
+
+const fs=require('fs'),assert=require('assert');
+const app=fs.readFileSync('assets/app.js','utf8');
+const backend=fs.readFileSync('assets/backend.js','utf8');
+const css=fs.readFileSync('assets/app.css','utf8');
+const java=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
+assert(app.includes("p==='verify-email'"),'Signup must show an email OTP verification screen.');
+assert(app.includes('Backend.verifySignupOtp(email,code)'), 'Verification screen must submit the OTP.');
+assert(app.includes('Backend.resendSignupOtp(email)'), 'Verification screen must allow resending OTP.');
+assert(backend.includes("'/auth/v1/verify'") && backend.includes("type:'signup'"),'Supabase signup OTP verification must use the signup type.');
+assert(backend.includes("'/auth/v1/resend'"),'Supabase signup OTP resend endpoint must be present.');
+assert(css.includes('url(splash.jpg)'), 'Loading screen must use the dedicated splash background image.');
+assert(app.includes('Open & Download in App'), 'Textbook source must open inside the app for PDF download.');
+assert(app.includes('Open & Download Papers in App'), 'Past-paper source must open inside the app for PDF download.');
+assert(!app.includes('Open GlobeDock Academy'), 'Video page must not send learners to the external channel.');
+assert(java.includes('setDownloadListener') && java.includes('DownloadManager'), 'Android app must download PDFs and media from in-app links.');
+assert(java.includes('youtube.com') && java.includes('isForMainFrame'), 'Top-level YouTube navigation must be blocked while embedded player frames remain available.');
+console.log('PASS: email OTP, splash background, in-app media navigation and Android downloads.');
