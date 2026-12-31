@@ -16,7 +16,6 @@ import android.webkit.URLUtil;
 import android.webkit.WebView;
 import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
-import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
