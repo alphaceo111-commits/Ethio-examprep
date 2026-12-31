@@ -1,6 +1,6 @@
 {
-  "versionName": "2.4",
-  "versionCode": 10,
+  "versionName": "2.5",
+  "versionCode": 11,
   "downloadUrl": "https://github.com/alphaceo111-commits/Ethio-examprep/releases/latest/download/EthioExamPrep.apk",
-  "releaseNotes": "Adds the secure Super Admin dashboard, Supabase content management, and in-app announcements."
+  "releaseNotes": "Complete admin workspace: direct PDF uploads, chapters, staff roles and granular permissions, Supabase authorization, and announcements."
 }
