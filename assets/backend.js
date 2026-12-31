@@ -61,7 +61,7 @@ const Backend={
   return Array.isArray(rows)?rows:[];
  },
  async listPublishedTextbooks({grade}={}) {
-  const q=new URLSearchParams({select:'id,grade,subject,title,source_name,source_url,file_size_label',is_published:'eq.true',order:'grade.asc,subject.asc'});
+  const q=new URLSearchParams({select:'id,grade,subject,title,source_name,source_url,file_size_label,storage_path,original_filename,sha256,content_type',is_published:'eq.true',order:'grade.asc,subject.asc'});
   if(grade)q.set('grade','eq.'+Number(grade));
   const rows=await this.request('/rest/v1/textbook_catalog?'+q.toString());
   return Array.isArray(rows)?rows:[];
