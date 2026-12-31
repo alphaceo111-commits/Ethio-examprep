@@ -1,6 +1,6 @@
 {
-  "versionName": "2.5",
-  "versionCode": 11,
+  "versionName": "2.6",
+  "versionCode": 12,
   "downloadUrl": "https://github.com/alphaceo111-commits/Ethio-examprep/releases/latest/download/EthioExamPrep.apk",
-  "releaseNotes": "Complete admin workspace: direct PDF uploads, chapters, staff roles and granular permissions, Supabase authorization, and announcements."
+  "releaseNotes": "Fix Android admin PDF file chooser so textbook and exam-paper uploads can select local PDF files."
 }
