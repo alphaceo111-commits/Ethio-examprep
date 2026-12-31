@@ -43,6 +43,6 @@ assert(app.includes('Open full GlobeDock Academy channel'));
 console.log('PASS: official GlobeDock Academy uploads playlist is embedded alongside the existing verified lesson videos.');
 
 assert(backend.includes('storage_path,original_filename,sha256,content_type'));
-assert(app.includes("else if(p==='book')")&&app.includes('pdfjsLib.getDocument')&&app.includes('Read inside app'));
+assert(app.includes("else if(p==='book')")&&app.includes('lib.getDocument')&&app.includes('Read inside app'));
 assert(app.includes('Download PDF')&&app.includes('checkForAppUpdate()')&&app.includes('visibilitychange'));
 console.log('PASS: server-hosted textbook PDFs can be read inside the app and downloaded to the device; update checks refresh when the app returns to foreground.');
