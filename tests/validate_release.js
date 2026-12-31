@@ -12,10 +12,10 @@ assert(backend.includes('national_id:nationalId')&&backend.includes('terms_versi
 console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');
 
 const manifest=fs.readFileSync('AndroidManifest.xml','utf8');
-assert(manifest.includes('android:versionCode="10"')&&manifest.includes('android:versionName="2.4"'));
+assert(manifest.includes('android:versionCode="11"')&&manifest.includes('android:versionName="2.5"'));
 const update=JSON.parse(fs.readFileSync('latest-version.json','utf8'));
-assert.equal(update.versionCode,10);
-assert.equal(update.versionName,'2.4');
+assert.equal(update.versionCode,11);
+assert.equal(update.versionName,'2.5');
 assert(app.includes('checkForAppUpdate')&&app.includes('A new ETHIO EXAM PREP update is available'));
 const native=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
 assert(native.includes('addJavascriptInterface')&&native.includes('getVersionCode()'));
@@ -23,4 +23,7 @@ console.log('PASS: release version metadata and in-app update checker are wired.
 assert(app.includes("p==='admin'")&&app.includes("Admin Dashboard"));
 assert(fs.existsSync('assets/admin.js')&&fs.readFileSync('assets/index.html','utf8').includes('admin.js'));
 assert(backend.includes("role:authUser.app_metadata?.role")&&backend.includes('listPublishedAnnouncements'));
-console.log('PASS: admin dashboard route, admin role bridge and announcements are wired.');
+assert(fs.readFileSync('assets/admin.js','utf8').includes('Upload selected PDF to Supabase'));
+assert(fs.readFileSync('assets/admin.js','utf8').includes('Backend.adminAccounts()'));
+assert(backend.includes('async uploadPdf')&&backend.includes('async setAdminRole'));
+console.log('PASS: PDF upload, staff role management, granular admin permissions and announcements are wired.');
