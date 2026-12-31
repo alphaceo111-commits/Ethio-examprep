@@ -12,10 +12,10 @@ assert(backend.includes('national_id:nationalId')&&backend.includes('terms_versi
 console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');
 
 const manifest=fs.readFileSync('AndroidManifest.xml','utf8');
-assert(manifest.includes('android:versionCode="12"')&&manifest.includes('android:versionName="2.6"'));
+assert(manifest.includes('android:versionCode="13"')&&manifest.includes('android:versionName="2.7"'));
 const update=JSON.parse(fs.readFileSync('latest-version.json','utf8'));
-assert.equal(update.versionCode,12);
-assert.equal(update.versionName,'2.6');
+assert.equal(update.versionCode,13);
+assert.equal(update.versionName,'2.7');
 assert(app.includes('checkForAppUpdate')&&app.includes('A new ETHIO EXAM PREP update is available'));
 const native=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
 assert(native.includes('addJavascriptInterface')&&native.includes('getVersionCode()'));
@@ -30,4 +30,7 @@ assert(fs.readFileSync('assets/admin.js','utf8').includes('Upload selected PDF t
 assert(fs.readFileSync('assets/admin.js','utf8').includes('Backend.adminAccounts()'));
 assert(backend.includes('async uploadPdf')&&backend.includes('async setAdminRole')&&backend.includes('async adminStudents'));
 assert(fs.readFileSync('supabase/migrations/20261231180000_admin_dashboard_completion.sql','utf8').includes('admin_update_student_profile'));
-console.log('PASS: PDF upload, staff role management, granular admin permissions and announcements are wired.');
+assert(['notes','questions','subjects','chapters'].every(k=>fs.readFileSync('assets/admin.js','utf8').includes(k+':{')));
+assert((fs.readFileSync('assets/admin.js','utf8').match(/PDF file path/g)||[]).length===4);
+assert(fs.readFileSync('assets/admin.js','utf8').includes("c.fields.some(function(f){return f[0]==='pdf_file'})"));
+console.log('PASS: PDF upload, stored paths for notes/questions/subjects/chapters, staff roles and announcements are wired.');
