@@ -118,5 +118,5 @@ function render(){clearInterval(timer);const [p,arg]=location.hash.slice(1).spli
  $('#rv')?.addEventListener('click',()=>$('#rev').innerHTML=result.q.map(([q,o,c],i)=>`<div class="row"><span>${esc(q)}<small>Yours: ${esc(o[result.a[i]]??'Skipped')}<br>Correct: ${esc(o[c])}</small></span></div>`).join(''))}
 if(store.get('remember')===false)Backend.logout();
 app.innerHTML=`<div class="splash">${logo}${brand}<p>Learn • Practice • Excel</p><div class="spin"></div><p>Loading your future…</p><p class="by">Powered by <b>ALPHA</b></p></div>`;
-setTimeout(async()=>{onhashchange=render;try{await Backend.restore();}catch(e){console.warn('Session restore failed:',e.message);}render();loadCloudContent().then(()=>{const route=location.hash.slice(1).split('/')[0];if(['short-notes','textbooks','papers'].includes(route))render();});checkForAppUpdate();},2000);
+setTimeout(async()=>{onhashchange=render;try{await Backend.restore();}catch(e){console.warn('Session restore failed:',e.message);}render();loadCloudContent().then(()=>render());checkForAppUpdate();},2000);
 addEventListener('pointerdown',e=>{const t=e.target.closest('button,a');if(t&&!t.disabled)navigator.vibrate?.(10)});
