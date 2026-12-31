@@ -85,12 +85,11 @@ const Backend={
  ,
  async uploadPdf(file,folder){
   if(!session?.access_token)throw Error('Sign in again before uploading.');
-  if(!file||file.type!=='application/pdf')throw Error('Choose a PDF file.');
+  if(!file||!(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')))throw Error('Choose a PDF file.');
   if(file.size>50*1024*1024)throw Error('PDF must be 50 MB or smaller.');
   const safe=String(file.name||'document.pdf').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-100)||'document.pdf';
   const path=String(folder||'documents')+'/'+uuid()+'-'+safe;
-  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
-  const sha256=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  let sha256=null;if(globalThis.crypto?.subtle){const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());sha256=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')}
   const url=cfg().SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/exam-documents/'+path.split('/').map(encodeURIComponent).join('/');
   const res=await fetch(url,{method:'POST',headers:{apikey:cfg().SUPABASE_ANON_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/pdf','x-upsert':'false'},body:file});
   const raw=await res.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
