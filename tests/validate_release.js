@@ -25,5 +25,6 @@ assert(fs.existsSync('assets/admin.js')&&fs.readFileSync('assets/index.html','ut
 assert(backend.includes("role:authUser.app_metadata?.role")&&backend.includes('listPublishedAnnouncements'));
 assert(fs.readFileSync('assets/admin.js','utf8').includes('Upload selected PDF to Supabase'));
 assert(fs.readFileSync('assets/admin.js','utf8').includes('Backend.adminAccounts()'));
-assert(backend.includes('async uploadPdf')&&backend.includes('async setAdminRole'));
+assert(backend.includes('async uploadPdf')&&backend.includes('async setAdminRole')&&backend.includes('async adminStudents'));
+assert(fs.readFileSync('supabase/migrations/20261231180000_admin_dashboard_completion.sql','utf8').includes('admin_update_student_profile'));
 console.log('PASS: PDF upload, staff role management, granular admin permissions and announcements are wired.');
