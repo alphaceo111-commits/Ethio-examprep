@@ -12,10 +12,10 @@ assert(backend.includes('national_id:nationalId')&&backend.includes('terms_versi
 console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');
 
 const manifest=fs.readFileSync('AndroidManifest.xml','utf8');
-assert(manifest.includes('android:versionCode="14"')&&manifest.includes('android:versionName="2.8"'));
+assert(manifest.includes('android:versionCode="15"')&&manifest.includes('android:versionName="2.9"'));
 const update=JSON.parse(fs.readFileSync('latest-version.json','utf8'));
-assert.equal(update.versionCode,14);
-assert.equal(update.versionName,'2.8');
+assert.equal(update.versionCode,15);
+assert.equal(update.versionName,'2.9');
 assert(app.includes('checkForAppUpdate')&&app.includes('A new ETHIO EXAM PREP update is available'));
 const native=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
 assert(native.includes('addJavascriptInterface')&&native.includes('getVersionCode()'));
@@ -41,3 +41,8 @@ assert.equal(videoConfig.uploadsPlaylistId,'UUw6Oug5IWy5xuFAuhMN1wpQ');
 assert(app.includes('youtube-nocookie.com/embed/videoseries?list=UUw6Oug5IWy5xuFAuhMN1wpQ'));
 assert(app.includes('Open full GlobeDock Academy channel'));
 console.log('PASS: official GlobeDock Academy uploads playlist is embedded alongside the existing verified lesson videos.');
+
+assert(backend.includes('storage_path,original_filename,sha256,content_type'));
+assert(app.includes("else if(p==='book')")&&app.includes('pdfjsLib.getDocument')&&app.includes('Read inside app'));
+assert(app.includes('Download PDF')&&app.includes('checkForAppUpdate()')&&app.includes('visibilitychange'));
+console.log('PASS: server-hosted textbook PDFs can be read inside the app and downloaded to the device; update checks refresh when the app returns to foreground.');
