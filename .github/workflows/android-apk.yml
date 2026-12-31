@@ -91,7 +91,7 @@ jobs:
           d['downloadUrl']='https://github.com/alphaceo111-commits/Ethio-examprep/releases/latest/download/EthioExamPrep.apk'
           with open(p,'w',encoding='utf-8') as f:
               json.dump(d,f,indent=2,ensure_ascii=False)
-              f.write('\\n')
+              f.write('\n')
           PY
           if ! git diff --quiet -- latest-version.json; then
             git config user.name 'github-actions[bot]'
