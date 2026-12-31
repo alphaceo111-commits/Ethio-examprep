@@ -1,6 +1,6 @@
 {
-  "versionName": "2.7",
-  "versionCode": 13,
+  "versionName": "2.8",
+  "versionCode": 14,
   "downloadUrl": "https://github.com/alphaceo111-commits/Ethio-examprep/releases/latest/download/EthioExamPrep.apk",
-  "releaseNotes": "Adds Supabase PDF upload and stored file paths for short notes, questions, subjects and chapters; fixes native PDF selection."
+  "releaseNotes": "Adds the official GlobeDock Academy YouTube uploads playlist embedded in Video Lessons, while retaining verified subject-specific videos."
 }
