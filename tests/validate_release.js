@@ -34,3 +34,10 @@ assert(['notes','questions','subjects','chapters'].every(k=>fs.readFileSync('ass
 assert((fs.readFileSync('assets/admin.js','utf8').match(/PDF file path/g)||[]).length===4);
 assert(fs.readFileSync('assets/admin.js','utf8').includes("c.fields.some(function(f){return f[0]==='pdf_file'})"));
 console.log('PASS: PDF upload, stored paths for notes/questions/subjects/chapters, staff roles and announcements are wired.');
+
+const videoConfig=ctx.window.ETHIO_VIDEOS;
+assert.equal(videoConfig.channelId,'UCw6Oug5IWy5xuFAuhMN1wpQ');
+assert.equal(videoConfig.uploadsPlaylistId,'UUw6Oug5IWy5xuFAuhMN1wpQ');
+assert(app.includes('youtube-nocookie.com/embed/videoseries?list=UUw6Oug5IWy5xuFAuhMN1wpQ'));
+assert(app.includes('Open full GlobeDock Academy channel'));
+console.log('PASS: official GlobeDock Academy uploads playlist is embedded alongside the existing verified lesson videos.');
