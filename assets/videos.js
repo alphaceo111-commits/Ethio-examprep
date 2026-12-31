@@ -1,6 +1,8 @@
 /* Verified GlobeDock Academy videos. The app embeds only exact verified IDs; topic searches discover the wider live catalogue. */
 window.ETHIO_VIDEOS = {
   channel: 'https://www.youtube.com/@globedockacademy',
+  channelId: 'UCw6Oug5IWy5xuFAuhMN1wpQ',
+  uploadsPlaylistId: 'UUw6Oug5IWy5xuFAuhMN1wpQ',
   verified: [
     {grade:9, subject:'Mathematics', topic:'Unit 1: Introduction', id:'4GYJtWLxW5Y', title:'Grade 9 Mathematics Unit 1: Introduction — Part 1'},
     {grade:9, subject:'Chemistry', topic:'Unit 1: Overview and Introduction', id:'Y4xZX5JqLns', title:'Grade 9 Chemistry Unit 1: Overview and Introduction'},
