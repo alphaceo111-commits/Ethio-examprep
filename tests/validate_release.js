@@ -12,13 +12,16 @@ assert(backend.includes('national_id:nationalId')&&backend.includes('terms_versi
 console.log('PASS: 34 textbooks, 200 short notes, 102 entrance-paper links, 8 verified videos, registration ID and policy consent.');
 
 const manifest=fs.readFileSync('AndroidManifest.xml','utf8');
-assert(manifest.includes('android:versionCode="11"')&&manifest.includes('android:versionName="2.5"'));
+assert(manifest.includes('android:versionCode="12"')&&manifest.includes('android:versionName="2.6"'));
 const update=JSON.parse(fs.readFileSync('latest-version.json','utf8'));
-assert.equal(update.versionCode,11);
-assert.equal(update.versionName,'2.5');
+assert.equal(update.versionCode,12);
+assert.equal(update.versionName,'2.6');
 assert(app.includes('checkForAppUpdate')&&app.includes('A new ETHIO EXAM PREP update is available'));
 const native=fs.readFileSync('src/com/alpha/ethio/MainActivity.java','utf8');
 assert(native.includes('addJavascriptInterface')&&native.includes('getVersionCode()'));
+assert(native.includes('onShowFileChooser')&&native.includes('FILE_CHOOSER_REQUEST')&&native.includes('onActivityResult'));
+assert(native.includes('pendingFileCallback.onReceiveValue(results)'));
+console.log('PASS: Android WebView native file chooser returns selected PDF URIs to HTML file inputs.');
 console.log('PASS: release version metadata and in-app update checker are wired.');
 assert(app.includes("p==='admin'")&&app.includes("Admin Dashboard"));
 assert(fs.existsSync('assets/admin.js')&&fs.readFileSync('assets/index.html','utf8').includes('admin.js'));
