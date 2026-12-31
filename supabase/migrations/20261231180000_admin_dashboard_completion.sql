@@ -145,9 +145,10 @@ declare allowed jsonb:='["content:manage","announcements:manage","users:manage"]
 begin
  if coalesce(auth.jwt()->'app_metadata'->>'role','')<>'super_admin' then raise exception 'Only the Super Admin can manage staff accounts'; end if;
  if target_user is null or target_user=auth.uid() then raise exception 'Choose another account. Your owner access cannot be changed here.'; end if;
- if new_role not in ('student','admin') then raise exception 'Role must be student or admin'; end if;
+ if exists(select 1 from auth.users u where u.id=target_user and u.raw_app_meta_data->>'role'='super_admin') then raise exception 'The Super Admin owner account is protected'; end if;
+ if new_role is null or new_role not in ('student','admin') then raise exception 'Role must be student or admin'; end if;
  if jsonb_typeof(coalesce(new_permissions,'[]'::jsonb))<>'array' then raise exception 'Permissions must be a JSON array'; end if;
- if exists(select 1 from jsonb_array_elements_text(coalesce(new_permissions,'[]'::jsonb)) p where not (allowed ? p)) then raise exception 'One or more permissions are not supported'; end if;
+ if exists(select 1 from jsonb_array_elements_text(coalesce(new_permissions,'[]'::jsonb)) as x(permission) where not (allowed ? x.permission)) then raise exception 'One or more permissions are not supported'; end if;
  if new_role='student' then new_permissions:='[]'::jsonb; end if;
  update auth.users set raw_app_meta_data=jsonb_set(jsonb_set(coalesce(raw_app_meta_data,'{}'::jsonb),'{role}',to_jsonb(new_role),true),'{permissions}',coalesce(new_permissions,'[]'::jsonb),true),updated_at=now()
  where id=target_user;
