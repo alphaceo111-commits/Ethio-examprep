@@ -17,7 +17,7 @@ as $$
    coalesce(auth.jwt()->'app_metadata'->'permissions','[]'::jsonb) ? permission_name),false);
 $$;
 revoke all on function public.has_admin_permission(text) from public;
-grant execute on function public.has_admin_permission(text) to authenticated;
+grant execute on function public.has_admin_permission(text) to anon,authenticated;
 
 create or replace function public.is_platform_admin()
 returns boolean language sql stable set search_path=''
