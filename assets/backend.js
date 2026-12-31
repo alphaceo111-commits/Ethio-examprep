@@ -36,7 +36,7 @@ const Backend={
    this.request('/rest/v1/student_bookmarks?select=question_id&user_id=eq.'+encodeURIComponent(id)+'&is_bookmarked=eq.true')
   ]);
   const history=(attempts||[]).map(a=>({id:a.attempt_id,sub:a.subject,score:Number(a.correct_count)||0,total:Number(a.question_count)||0,secs:0,date:a.completed_at?new Date(a.completed_at).toLocaleDateString():''}));
-  activeUser={id,email:authUser.email,name:p.display_name||authUser.user_metadata?.name||'',username:p.username||'',grade:p.grade||12,stream:p.stream||'natural',nationalId:p.national_id||'',history,marks:(bookmarks||[]).map(x=>x.question_id),joined:p.created_at||''};
+  activeUser={id,email:authUser.email,name:p.display_name||authUser.user_metadata?.name||'',username:p.username||'',grade:p.grade||12,stream:p.stream||'natural',nationalId:p.national_id||'',role:authUser.app_metadata?.role||'',history,marks:(bookmarks||[]).map(x=>x.question_id),joined:p.created_at||''};
   store.set('profile_cache',activeUser);store.set('saved_marks',activeUser.marks);return activeUser;
  },
  async persistSession(s){session=s||null;store.set('sb_session',session);if(!session){activeUser=null;store.set('profile_cache',null);store.set('saved_marks',[]);}},
@@ -52,6 +52,7 @@ const Backend={
   if(added.length)await this.request('/rest/v1/student_bookmarks',{method:'POST',body:added.map(question_id=>({user_id:x.id,question_id,is_bookmarked:true})),prefer:'resolution=merge-duplicates,return=minimal'});
   activeUser={...x};store.set('profile_cache',activeUser);store.set('saved_marks',next);return activeUser;
  },
+ async listPublishedAnnouncements(){const rows=await this.request('/rest/v1/announcements?select=id,title,body,published_at&not.published_at.is.null&order=published_at.desc&limit=5');return Array.isArray(rows)?rows:[];},
  async listPublishedPapers({grade,stream}={}){
   const q=new URLSearchParams({select:'id,title,exam_year,calendar_system,exam_type,grade,stream,subject_id,session_label,source_title,source_url,storage_path,original_filename,duration_minutes,total_marks',verification_status:'eq.published',order:'exam_year.desc,title.asc'});
   if(grade)q.set('grade','eq.'+Number(grade));
