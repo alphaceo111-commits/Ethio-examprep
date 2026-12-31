@@ -103,6 +103,8 @@ const Backend={
   if(!res.ok&&res.status!==404){const raw=await res.text();throw Error(raw||'PDF delete failed ('+res.status+').')}
  },
  async adminAccounts(){return await this.request('/rest/v1/rpc/admin_list_accounts',{method:'POST',body:{}});},
+ async adminStudents(){return await this.request('/rest/v1/rpc/admin_list_students',{method:'POST',body:{}});},
+ async updateStudent(userId,displayName,username,grade,stream){return await this.request('/rest/v1/rpc/admin_update_student_profile',{method:'POST',body:{target_user:userId,new_display_name:displayName,new_username:username,new_grade:Number(grade),new_stream:stream}})},
  async setAdminRole(userId,role,permissions){return await this.request('/rest/v1/rpc/admin_set_account_role',{method:'POST',body:{target_user:userId,new_role:role,new_permissions:permissions||[]}});}
 
 };
