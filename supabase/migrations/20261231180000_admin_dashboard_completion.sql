@@ -158,3 +158,42 @@ $$;
 revoke all on function public.admin_set_account_role(uuid,text,jsonb) from public,anon;
 grant execute on function public.admin_set_account_role(uuid,text,jsonb) to authenticated;
 grant select,insert,update,delete on public.textbook_catalog,public.announcements to authenticated;
+
+
+-- Student managers use scoped RPCs; profile National IDs remain inaccessible to delegated admins.
+drop policy if exists profiles_read_own_or_admin on public.profiles;
+create policy profiles_read_own_or_admin on public.profiles for select to authenticated
+using(id=(select auth.uid()) or public.is_platform_admin());
+drop policy if exists profiles_update_own_or_admin on public.profiles;
+create policy profiles_update_own_or_admin on public.profiles for update to authenticated
+using(id=(select auth.uid()) or public.is_platform_admin())
+with check(id=(select auth.uid()) or public.is_platform_admin());
+
+create or replace function public.admin_list_students()
+returns table(id uuid,display_name text,username text,grade smallint,stream text,created_at timestamptz)
+language plpgsql security definer set search_path=''
+as $$
+begin
+ if not public.has_admin_permission('users:manage') then raise exception 'You do not have student-management permission'; end if;
+ return query select p.id,p.display_name,p.username,p.grade,p.stream,p.created_at
+ from public.profiles p order by p.created_at desc limit 1000;
+end;
+$$;
+revoke all on function public.admin_list_students() from public,anon;
+grant execute on function public.admin_list_students() to authenticated;
+
+create or replace function public.admin_update_student_profile(target_user uuid,new_display_name text,new_username text,new_grade smallint,new_stream text)
+returns jsonb language plpgsql security definer set search_path=''
+as $$
+begin
+ if not public.has_admin_permission('users:manage') then raise exception 'You do not have student-management permission'; end if;
+ if target_user is null or new_grade not between 9 and 12 or new_stream not in ('natural','social') then raise exception 'Invalid student profile data'; end if;
+ update public.profiles set display_name=left(trim(coalesce(new_display_name,'')),120),
+ username=lower(trim(new_username)),grade=new_grade,stream=new_stream,updated_at=now()
+ where id=target_user;
+ if not found then raise exception 'Student profile not found'; end if;
+ return jsonb_build_object('user_id',target_user,'updated',true);
+end;
+$$;
+revoke all on function public.admin_update_student_profile(uuid,text,text,smallint,text) from public,anon;
+grant execute on function public.admin_update_student_profile(uuid,text,text,smallint,text) to authenticated;
